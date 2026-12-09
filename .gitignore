@@ -1,0 +1,90 @@
+
+# ==================================================
+# Knowledge AI - Global Git Ignore
+# ==================================================
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Private credentials and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Node.js dependencies
+node_modules/
+
+# Build output
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# Private document storage
+uploads/
+
+# Local databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.bak
+*.sql.gz
+
+# Local AI model files
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+logs/
+tmp/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Deployment tools
+.vercel/
+
+# ==================================================
+# End of global Git ignore
+# ==================================================
+# Python testing and coverage artifacts
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
