@@ -1,3 +1,67 @@
+
+## Application Screenshots
+
+### Overview Dashboard
+
+Monitor document readiness, knowledge base statistics,
+conversation activity, and local AI service health.
+
+![Overview Dashboard](docs/screenshots/03-dashboard.png)
+
+### AI Knowledge Assistant
+
+Ask natural-language questions and receive streamed,
+document-grounded answers with traceable citations.
+
+![AI Knowledge Assistant](docs/screenshots/05-ai-assistant.png)
+
+### Document Management
+
+Upload, process, preview, and manage organizational
+PDF and DOCX documents.
+
+![Document Management](docs/screenshots/04-documents.png)
+
+### Intelligent Citation Viewer
+
+Inspect source excerpts, document relevance scores,
+and original PDF pages.
+
+![Citation Viewer](docs/screenshots/06-citation-viewer.png)
+
+### Semantic Search
+
+Retrieve relevant document chunks using vector similarity
+search with configurable retrieval parameters.
+
+![Semantic Search](docs/screenshots/07-semantic-search.png)
+
+### Conversation History
+
+Create, revisit, rename, and manage saved AI conversations.
+
+![Conversation History](docs/screenshots/08-conversations.png)
+
+### Authentication and Workspace Registration
+
+| Login | Organization Registration |
+|---|---|
+| ![Login](docs/screenshots/01-login.png) | ![Registration](docs/screenshots/02-register.png) |
+
+### Account and System Settings
+
+View workspace information, account permissions,
+and local AI service configuration.
+
+![Settings](docs/screenshots/09-settings.png)
+
+### Responsive Mobile Interface
+
+The application supports desktop, tablet, and mobile layouts.
+
+<img src="docs/screenshots/10-mobile.png" alt="Responsive Mobile Interface" width="350">
+
+---
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
