@@ -1,7 +1,9 @@
+import {
+  API_URL,
+  BACKEND_CONNECTION_ERROR,
+} from "@/lib/config";
 
-export const API_URL  =
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://127.0.0.1:1334/api/v1";
+export { API_URL };
 
 export const TOKEN_KEY = "knowledge_ai_token";
 
@@ -64,7 +66,7 @@ export async function apiFetch<T>(
     });
   } catch {
     throw new ApiError(
-      "Unable to connect to the backend. Check that FastAPI is running.",
+      BACKEND_CONNECTION_ERROR,
       0
     );
   }
@@ -126,7 +128,7 @@ export async function apiFetchBlob(
     });
   } catch {
     throw new ApiError(
-      "Unable to connect to the backend.",
+      BACKEND_CONNECTION_ERROR,
       0
     );
   }

@@ -82,3 +82,5 @@ Thumbs.db
 
 # Temporary API testing files
 chat_request.json
+
+.venv-cloud/

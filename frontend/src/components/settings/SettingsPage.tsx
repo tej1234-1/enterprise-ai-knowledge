@@ -1,6 +1,7 @@
 
 "use client";
 
+import { AI_LABEL } from "@/lib/config";
 import { useEffect, useState } from "react";
 
 import {
@@ -63,7 +64,7 @@ function InformationRow({
 function getErrorMessage(error: unknown) {
   return error instanceof Error
     ? error.message
-    : "Unable to retrieve local AI information.";
+    : "Unable to retrieve AI service information.";
 }
 
 
@@ -83,7 +84,7 @@ export default function SettingsPage() {
     useState("");
 
 
-  // Retrieve actual local AI configuration
+  // Retrieve actual AI configuration
 
   useEffect(() => {
     let active = true;
@@ -215,7 +216,7 @@ export default function SettingsPage() {
           text-slate-400">
 
           View your account, workspace and
-          local AI configuration.
+          AI configuration.
 
         </p>
 
@@ -370,7 +371,7 @@ export default function SettingsPage() {
       </section>
 
 
-      {/* Local AI configuration */}
+      {/* AI configuration */}
 
       <section className="mb-6 rounded-2xl
         border border-slate-800
@@ -391,7 +392,7 @@ export default function SettingsPage() {
             <h2 className="font-semibold
               text-white">
 
-              Local AI configuration
+              AI configuration
 
             </h2>
 
@@ -456,7 +457,7 @@ export default function SettingsPage() {
                 text-indigo-400"
             />
 
-            Checking local AI service...
+            Checking AI service...
 
           </div>
 
@@ -501,7 +502,7 @@ export default function SettingsPage() {
 
             <InformationRow
               label="Processing architecture"
-              value="Local AI"
+              value={AI_LABEL}
             />
 
           </>

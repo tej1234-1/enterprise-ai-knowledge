@@ -43,14 +43,17 @@ import type {
   PipelineStage,
 } from "@/types/documents";
 
-const MAX_FILE_SIZE = 20 * 1024 * 1024;
+import {
+  MAX_FILE_SIZE,
+  MAX_FILE_SIZE_MB,
+} from "@/lib/config";
 
 const pipelineLabels: Record<PipelineStage, string> = {
   idle: "",
   uploading: "Uploading document...",
   extracting: "Extracting document text...",
   chunking: "Generating document chunks...",
-  embedding: "Generating local AI embeddings...",
+  embedding: "Generating AI embeddings...",
   completed: "Document is ready for AI queries.",
   failed: "Document preparation failed.",
 };
@@ -240,7 +243,7 @@ useEffect(() => {
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      setError("File size must not exceed 20 MB.");
+      setError(`File size must not exceed ${MAX_FILE_SIZE_MB} MB.`);
       return;
     }
 
@@ -651,7 +654,7 @@ const url = URL.createObjectURL(previewBlob);
           </h2>
 
           <p className="mt-2 text-sm text-slate-500">
-            PDF or DOCX · Maximum 20 MB per file
+            PDF or DOCX · Maximum {MAX_FILE_SIZE_MB} MB per file
           </p>
 
           <button

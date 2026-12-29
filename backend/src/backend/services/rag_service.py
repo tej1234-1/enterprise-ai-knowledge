@@ -1,3 +1,4 @@
+from backend.services.llm_service import LLM_MODEL
 
 from time import perf_counter
 
@@ -86,7 +87,7 @@ def generate_rag_answer(
         return {
             "question": data.question,
             "answer": INSUFFICIENT_INFORMATION,
-            "model": settings.OLLAMA_MODEL,
+            "model": LLM_MODEL,
             "sources": [],
             "total_sources": 0,
             "retrieved_sources": retrieved_count,

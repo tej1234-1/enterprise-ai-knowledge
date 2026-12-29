@@ -9,6 +9,8 @@ from backend.models.document import Document
 from backend.models.document_chunk import DocumentChunk
 from backend.models.conversation import Conversation
 from backend.models.message import Message
+from backend.models.api_usage import APIUsage
+from backend.models.auth_rate_limit import AuthRateLimit
 
 
 def init_db():

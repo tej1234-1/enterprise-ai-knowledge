@@ -1,3 +1,4 @@
+
 import logging
 
 from fastapi import HTTPException
@@ -9,7 +10,7 @@ from backend.models.document import Document
 from backend.models.user import User
 
 from backend.services.extraction_service import (
-    extract_document
+    extract_stored_document,
 )
 
 
@@ -19,21 +20,21 @@ logger = logging.getLogger(__name__)
 def process_document(
     document_id: int,
     current_user: User,
-    db: Session
+    db: Session,
 ):
 
     document = db.scalar(
         select(Document).where(
             Document.id == document_id,
             Document.organization_id
-            == current_user.organization_id
+            == current_user.organization_id,
         )
     )
 
     if document is None:
         raise HTTPException(
             status_code=404,
-            detail="Document not found"
+            detail="Document not found",
         )
 
     result = db.execute(
@@ -44,12 +45,12 @@ def process_document(
             == current_user.organization_id,
             Document.status.in_([
                 "pending",
-                "failed"
-            ])
+                "failed",
+            ]),
         )
         .values(
             status="processing",
-            error_message=None
+            error_message=None,
         )
     )
 
@@ -62,15 +63,16 @@ def process_document(
             detail=(
                 "Document is already processing "
                 "or completed"
-            )
+            ),
         )
 
     db.commit()
 
     try:
 
-        extracted_data = extract_document(
-            document.storage_path
+        extracted_data = extract_stored_document(
+            storage_path=document.storage_path,
+            organization_id=current_user.organization_id,
         )
 
         document.extracted_text = extracted_data["text"]
@@ -89,7 +91,7 @@ def process_document(
 
         logger.exception(
             "Document processing failed: %s",
-            document_id
+            document_id,
         )
 
         document.status = "failed"
@@ -102,8 +104,8 @@ def process_document(
 
         raise HTTPException(
             status_code=422,
-            detail="Document text extraction failed"
-        )
+            detail="Document text extraction failed",
+        ) from None
 
     db.refresh(document)
 
@@ -112,5 +114,5 @@ def process_document(
         "document": document,
         "character_count": len(
             extracted_data["text"]
-        )
+        ),
     }

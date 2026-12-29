@@ -1,17 +1,12 @@
 
 from fastapi import APIRouter, Depends
-
 from fastapi.responses import StreamingResponse
-
 from sqlalchemy.orm import Session
 
 from backend.db.session import get_db
-
 from backend.models.user import User
 
-from backend.core.dependencies import (
-    get_current_user,
-)
+from backend.core.dependencies import get_current_user
 
 from backend.schemas.rag import (
     RAGRequest,
@@ -25,6 +20,10 @@ from backend.services.rag_service import (
 from backend.services.streaming_service import (
     prepare_stream_context,
     stream_rag_answer,
+)
+
+from backend.services.quota_service import (
+    reserve_ai_quota,
 )
 
 
@@ -44,6 +43,11 @@ def ask_question(
     db: Session = Depends(get_db),
 ):
 
+    reserve_ai_quota(
+        user_id=current_user.id,
+        organization_id=current_user.organization_id,
+    )
+
     return generate_rag_answer(
         data,
         current_user,
@@ -57,6 +61,11 @@ def ask_question_stream(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+
+    reserve_ai_quota(
+        user_id=current_user.id,
+        organization_id=current_user.organization_id,
+    )
 
     prepared = prepare_stream_context(
         data,

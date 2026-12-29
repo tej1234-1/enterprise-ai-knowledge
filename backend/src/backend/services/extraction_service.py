@@ -1,3 +1,6 @@
+from backend.services.storage_service import (
+    materialize_stored_file,
+)
 import re
 
 from pathlib import Path
@@ -151,3 +154,16 @@ def extract_document(file_path: str) -> dict:
         )
 
     return result
+def extract_stored_document(
+    storage_path: str,
+    organization_id: int,
+) -> dict:
+
+    with materialize_stored_file(
+        storage_path,
+        organization_id,
+    ) as file_path:
+
+        return extract_document(
+            str(file_path)
+        )

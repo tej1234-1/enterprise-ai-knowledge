@@ -5,19 +5,41 @@ from datetime import datetime, timezone
 from threading import Lock
 
 from fastapi import HTTPException
-from sentence_transformers import SentenceTransformer
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
+
+from backend.core.config import APP_ENV, settings
 
 from backend.models.document import Document
 from backend.models.document_chunk import DocumentChunk
 from backend.models.user import User
 
+from backend.services.cloud_embedding_service import (
+    generate_cloud_embeddings,
+)
+
+
+from backend.services.quota_service import (
+    reserve_embedding_quota,
+    CLOUD_MAX_CHUNKS_PER_DOCUMENT,
+)
+
 
 logger = logging.getLogger(__name__)
 
-EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+
+LOCAL_EMBEDDING_MODEL = (
+    "sentence-transformers/all-MiniLM-L6-v2"
+)
+
 EMBEDDING_DIMENSIONS = 384
+
+EMBEDDING_MODEL = (
+    f"google/{settings.GEMINI_EMBEDDING_MODEL}"
+    if APP_ENV == "cloud"
+    else LOCAL_EMBEDDING_MODEL
+)
+
 BATCH_SIZE = 32
 
 _model = None
@@ -25,7 +47,7 @@ _model_lock = Lock()
 _inference_lock = Lock()
 
 
-def get_embedding_model() -> SentenceTransformer:
+def get_embedding_model():
 
     global _model
 
@@ -33,14 +55,23 @@ def get_embedding_model() -> SentenceTransformer:
 
         if _model is None:
 
-            logger.info("Loading local embedding model")
+            # Import only when local mode needs it.
+            from sentence_transformers import (
+                SentenceTransformer,
+            )
+
+            logger.info(
+                "Loading local embedding model"
+            )
 
             _model = SentenceTransformer(
-                EMBEDDING_MODEL,
+                LOCAL_EMBEDDING_MODEL,
                 device="cpu",
             )
 
-            logger.info("Embedding model loaded successfully")
+            logger.info(
+                "Embedding model loaded successfully"
+            )
 
     return _model
 
@@ -53,7 +84,25 @@ def generate_embeddings(
         return []
 
     if any(not text.strip() for text in texts):
-        raise ValueError("Empty text cannot be embedded")
+        raise ValueError(
+            "Empty text cannot be embedded"
+        )
+
+    if APP_ENV == "cloud":
+
+        if (
+            settings.GEMINI_EMBEDDING_DIMENSIONS
+            != EMBEDDING_DIMENSIONS
+        ):
+            raise HTTPException(
+                status_code=503,
+                detail="Embedding dimension configuration mismatch",
+            )
+
+        return generate_cloud_embeddings(
+            texts,
+            task_type="RETRIEVAL_DOCUMENT",
+        )
 
     model = get_embedding_model()
 
@@ -71,7 +120,9 @@ def generate_embeddings(
         len(texts),
         EMBEDDING_DIMENSIONS,
     ):
-        raise ValueError("Unexpected embedding dimensions")
+        raise ValueError(
+            "Unexpected embedding dimensions"
+        )
 
     return embeddings.tolist()
 
@@ -79,6 +130,22 @@ def generate_embeddings(
 def generate_query_embedding(
     query: str,
 ) -> list[float]:
+
+    if APP_ENV == "cloud":
+
+        if (
+            settings.GEMINI_EMBEDDING_DIMENSIONS
+            != EMBEDDING_DIMENSIONS
+        ):
+            raise HTTPException(
+                status_code=503,
+                detail="Embedding dimension configuration mismatch",
+            )
+
+        return generate_cloud_embeddings(
+            [query],
+            task_type="RETRIEVAL_QUERY",
+        )[0]
 
     return generate_embeddings([query])[0]
 
@@ -130,6 +197,17 @@ def generate_document_embeddings(
             detail="Document must be chunked first",
         )
 
+    if (
+        APP_ENV == "cloud"
+        and len(chunks) > CLOUD_MAX_CHUNKS_PER_DOCUMENT
+    ):
+        db.rollback()
+
+        raise HTTPException(
+            status_code=422,
+            detail="Document exceeds the cloud chunk limit",
+        )
+
     pending_chunks = [
         chunk
         for chunk in chunks
@@ -137,7 +215,9 @@ def generate_document_embeddings(
         or chunk.embedding_model != EMBEDDING_MODEL
     ]
 
-    skipped_chunks = len(chunks) - len(pending_chunks)
+    skipped_chunks = (
+        len(chunks) - len(pending_chunks)
+    )
 
     try:
 
@@ -156,22 +236,40 @@ def generate_document_embeddings(
                 for chunk in batch
             ]
 
-            embeddings = generate_embeddings(texts)
+            reserve_embedding_quota(
+                user_id=current_user.id,
+                organization_id=current_user.organization_id,
+                units=len(texts),
+            )
 
-            timestamp = datetime.now(timezone.utc)
+            embeddings = generate_embeddings(
+                texts
+            )
+
+            timestamp = datetime.now(
+                timezone.utc
+            )
 
             for chunk, embedding in zip(
                 batch,
                 embeddings,
+                strict=True,
             ):
 
                 chunk.embedding = embedding
 
-                chunk.embedding_model = EMBEDDING_MODEL
+                chunk.embedding_model = (
+                    EMBEDDING_MODEL
+                )
 
                 chunk.embedded_at = timestamp
 
         db.commit()
+
+    except HTTPException:
+
+        db.rollback()
+        raise
 
     except Exception:
 
@@ -185,10 +283,12 @@ def generate_document_embeddings(
         raise HTTPException(
             status_code=500,
             detail="Embedding generation failed",
-        )
+        ) from None
 
     return {
-        "message": "Document embeddings generated successfully",
+        "message": (
+            "Document embeddings generated successfully"
+        ),
         "document_id": document_id,
         "total_chunks": len(chunks),
         "generated_embeddings": len(pending_chunks),
@@ -240,7 +340,9 @@ def get_embedding_status(
         )
     )
 
-    pending_chunks = total_chunks - embedded_chunks
+    pending_chunks = (
+        total_chunks - embedded_chunks
+    )
 
     progress = (
         round(

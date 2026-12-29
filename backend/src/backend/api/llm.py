@@ -19,10 +19,14 @@ from backend.services.llm_service import (
     get_llm_health,
 )
 
+from backend.services.quota_service import (
+    reserve_ai_quota,
+)
+
 
 router = APIRouter(
     prefix="/api/v1/llm",
-    tags=["Local AI"],
+    tags=["AI Provider"],
 )
 
 
@@ -45,5 +49,10 @@ def generate(
     data: LLMRequest,
     current_user: User = Depends(require_admin),
 ):
+
+    reserve_ai_quota(
+        user_id=current_user.id,
+        organization_id=current_user.organization_id,
+    )
 
     return generate_answer(data.prompt)

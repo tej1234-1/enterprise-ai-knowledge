@@ -1,7 +1,13 @@
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, func, text
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+
+from backend.core.config import APP_ENV
+
+from backend.services.auth_rate_limit_service import (
+    CLOUD_MAX_ORGANIZATIONS,
+)
 
 from backend.models.organization import Organization
 from backend.models.user import User
@@ -18,11 +24,36 @@ from backend.core.security import (
 )
 
 
+REGISTRATION_LOCK_ID = 410204
+
+
 def register_organization(
     data: OrganizationRegister,
     db: Session
 ):
     email = data.email.lower()
+
+    if APP_ENV == "cloud":
+
+        db.execute(
+            text(
+                "SELECT pg_advisory_xact_lock(:lock_id)"
+            ),
+            {"lock_id": REGISTRATION_LOCK_ID},
+        )
+
+        organization_count = db.scalar(
+            select(func.count()).select_from(Organization)
+        )
+
+        if organization_count >= CLOUD_MAX_ORGANIZATIONS:
+
+            db.rollback()
+
+            raise HTTPException(
+                status_code=409,
+                detail="Public demo workspace capacity reached.",
+            )
 
     existing_user = db.scalar(
         select(User).where(User.email == email)

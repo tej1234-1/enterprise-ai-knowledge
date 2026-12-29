@@ -1,7 +1,8 @@
+
 [project]
 name = "backend"
 version = "0.1.0"
-description = "Add your description here"
+description = "Knowledge AI - Enterprise AI Knowledge Base and Document Intelligence Platform"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -17,7 +18,6 @@ dependencies = [
     "pymupdf>=2.2",
     "python-docx>=1.2.0",
     "python-multipart>=0.0.34",
-    "sentence-transformers>=6.3.0",
     "sqlalchemy>=2.1.10",
     "uvicorn[standard]>=0.54.0",
 ]
@@ -34,3 +34,10 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
 ]
+
+local-ai = [
+    "sentence-transformers>=6.3.0",
+]
+
+[tool.uv]
+default-groups = ["dev", "local-ai"]

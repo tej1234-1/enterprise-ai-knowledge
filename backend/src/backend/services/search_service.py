@@ -19,6 +19,11 @@ from backend.services.embedding_service import (
 )
 
 
+from backend.services.quota_service import (
+    reserve_embedding_quota,
+)
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -51,13 +56,23 @@ def semantic_search(
                 detail="Document not found",
             )
 
-    # Generate query embedding locally
+    # Generate query embedding using active provider
 
     try:
+
+        reserve_embedding_quota(
+            user_id=current_user.id,
+            organization_id=current_user.organization_id,
+            units=1,
+        )
 
         query_embedding = generate_query_embedding(
             data.query
         )
+
+    except HTTPException:
+
+        raise
 
     except Exception:
 
@@ -68,7 +83,7 @@ def semantic_search(
         raise HTTPException(
             status_code=500,
             detail="Unable to generate query embedding",
-        )
+        ) from None
 
     # Calculate cosine distance
 
@@ -130,8 +145,6 @@ def semantic_search(
         .order_by(distance.asc())
         .limit(data.top_k)
     )
-
-    # Execute database query
 
     rows = db.execute(
         statement

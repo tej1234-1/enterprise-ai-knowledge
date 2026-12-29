@@ -1,6 +1,7 @@
 
 "use client";
 
+import { AI_PROVIDER_LABEL } from "@/lib/config";
 import { useEffect, useState } from "react";
 
 import {
@@ -295,12 +296,12 @@ export default function OverviewDashboard({
       icon: Database,
     },
     {
-      name: "Ollama service",
+      name: AI_PROVIDER_LABEL,
       online: data?.llm?.status === "healthy",
       icon: Cpu,
     },
     {
-      name: data?.llm?.model || "Local AI model",
+      name: data?.llm?.model || "AI model",
       online: data?.llm?.model_available ?? false,
       icon: CheckCircle2,
     },

@@ -1,4 +1,5 @@
 
+import { AI_DESCRIPTION, IS_CLOUD } from "@/lib/config";
 import type { ReactNode } from "react";
 
 import {
@@ -12,13 +13,15 @@ import {
 const features = [
   {
     icon: ShieldCheck,
-    title: "Secure by design",
+    title: "Workspace isolation",
     description: "Isolated organization workspaces",
   },
   {
     icon: Cpu,
-    title: "Private local AI",
-    description: "No external AI API required",
+    title: AI_DESCRIPTION,
+    description: IS_CLOUD
+      ? "Powered by external cloud AI services"
+      : "No external AI API required",
   },
   {
     icon: FileCheck,
@@ -27,7 +30,7 @@ const features = [
   },
   {
     icon: Building2,
-    title: "Enterprise ready architecture",
+    title: "Enterprise-style architecture",
     description: "Role-based access and multi-tenancy",
   },
 ];
@@ -78,9 +81,9 @@ export default function AuthLayout({
           </h2>
 
           <p className="mt-6 text-base leading-7 text-slate-400">
-            Transform enterprise documents into actionable
-            insights with private AI and reliable source
-            references.
+            {IS_CLOUD
+              ? "Explore AI-powered document intelligence with source citations and isolated workspaces."
+              : "Transform enterprise documents into actionable insights with local AI and source references."}
           </p>
 
           <div className="mt-10 space-y-6">
@@ -112,7 +115,7 @@ export default function AuthLayout({
         </div>
 
         <p className="relative text-xs text-slate-500">
-          Knowledge AI · Enterprise Document Intelligence
+          Knowledge AI &middot; Enterprise Document Intelligence
         </p>
       </section>
 
@@ -129,6 +132,24 @@ export default function AuthLayout({
               Knowledge AI
             </span>
           </div>
+
+          {IS_CLOUD && (
+            <div className="mb-6 rounded-xl border border-amber-500/30
+            bg-amber-500/10 p-4 text-sm text-amber-200">
+              <p className="mb-2 font-semibold">
+                Public demonstration
+              </p>
+
+              <p className="text-xs leading-6 text-amber-100/80">
+                Upload only public or synthetic demonstration
+                documents. Do not upload confidential, sensitive,
+                or personal information. Document content and
+                queries may be processed by external AI providers,
+                including Gemini and Groq. Free-tier usage limits
+                and service availability restrictions apply.
+              </p>
+            </div>
+          )}
 
           {children}
         </div>

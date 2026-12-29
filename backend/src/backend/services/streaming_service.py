@@ -1,3 +1,4 @@
+from backend.services.llm_service import LLM_MODEL
 
 import logging
 
@@ -100,7 +101,7 @@ def stream_rag_answer(prepared: dict):
     result = {
         "question": question,
         "answer": INSUFFICIENT_INFORMATION,
-        "model": settings.OLLAMA_MODEL,
+        "model": LLM_MODEL,
         "sources": [],
         "total_sources": 0,
         "retrieved_sources": retrieved_count,

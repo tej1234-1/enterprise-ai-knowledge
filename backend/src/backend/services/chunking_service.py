@@ -2,11 +2,18 @@ from fastapi import HTTPException
 from sqlalchemy import select, delete
 from sqlalchemy.orm import Session
 
+from backend.core.config import APP_ENV
+
+from backend.services.quota_service import (
+    CLOUD_MAX_CHUNKS_PER_DOCUMENT,
+)
+
 from backend.models.document import Document
 from backend.models.document_chunk import DocumentChunk
 from backend.models.user import User
-from backend.services.extraction_service import extract_document
-
+from backend.services.extraction_service import (
+    extract_stored_document,
+)
 
 DEFAULT_CHUNK_SIZE = 1000
 DEFAULT_CHUNK_OVERLAP = 200
@@ -100,8 +107,9 @@ def generate_document_chunks(
 
     try:
 
-        extracted_data = extract_document(
-            document.storage_path
+                extracted_data = extract_stored_document(
+            storage_path=document.storage_path,
+            organization_id=current_user.organization_id,
         )
 
     except Exception:
@@ -157,6 +165,21 @@ def generate_document_chunks(
             )
 
             chunk_index += 1
+
+    if (
+        APP_ENV == "cloud"
+        and len(chunk_records) > CLOUD_MAX_CHUNKS_PER_DOCUMENT
+    ):
+        db.rollback()
+
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Document exceeds the cloud limit of "
+                f"{CLOUD_MAX_CHUNKS_PER_DOCUMENT} chunks. "
+                "Please upload a smaller document."
+            ),
+        )
 
     if not chunk_records:
 

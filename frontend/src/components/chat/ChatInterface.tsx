@@ -679,7 +679,7 @@ export default function ChatInterface() {
               className="text-emerald-400"
             />
 
-            Local AI
+            AI assistant
 
           </div>
 
@@ -999,7 +999,7 @@ export default function ChatInterface() {
 
               <span>·</span>
 
-              <span>Local AI</span>
+              <span>AI assistant</span>
 
               <span>·</span>
 

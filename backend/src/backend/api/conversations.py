@@ -1,12 +1,9 @@
 
 from fastapi import APIRouter, Depends, Query
-
 from fastapi.responses import StreamingResponse
-
 from sqlalchemy.orm import Session
 
 from backend.db.session import get_db
-
 from backend.models.user import User
 
 from backend.core.dependencies import get_current_user
@@ -34,6 +31,10 @@ from backend.services.chat_service import (
     chat_with_conversation,
     prepare_conversation_stream,
     stream_conversation_chat,
+)
+
+from backend.services.quota_service import (
+    reserve_ai_quota,
 )
 
 
@@ -162,6 +163,17 @@ def chat(
     db: Session = Depends(get_db),
 ):
 
+    get_conversation(
+        conversation_id,
+        current_user,
+        db,
+    )
+
+    reserve_ai_quota(
+        user_id=current_user.id,
+        organization_id=current_user.organization_id,
+    )
+
     return chat_with_conversation(
         conversation_id,
         data,
@@ -177,6 +189,17 @@ def stream(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+
+    get_conversation(
+        conversation_id,
+        current_user,
+        db,
+    )
+
+    reserve_ai_quota(
+        user_id=current_user.id,
+        organization_id=current_user.organization_id,
+    )
 
     prepared = prepare_conversation_stream(
         conversation_id,
