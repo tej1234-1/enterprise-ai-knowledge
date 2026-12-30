@@ -44,6 +44,7 @@ import type {
 } from "@/types/documents";
 
 import {
+  IS_CLOUD,
   MAX_FILE_SIZE,
   MAX_FILE_SIZE_MB,
 } from "@/lib/config";
@@ -656,6 +657,14 @@ const url = URL.createObjectURL(previewBlob);
           <p className="mt-2 text-sm text-slate-500">
             PDF or DOCX · Maximum {MAX_FILE_SIZE_MB} MB per file
           </p>
+
+          {IS_CLOUD && (
+            <p className="mx-auto mt-3 max-w-lg text-sm text-amber-300">
+              Public demo: upload only public or synthetic documents.
+              Never upload confidential or personal information.
+              Document text and questions may be processed by external AI providers.
+            </p>
+          )}
 
           <button
             disabled={busy}
