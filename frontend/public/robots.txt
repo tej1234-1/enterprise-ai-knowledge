@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://knowledge-ai-web.onrender.com/sitemap.xml
