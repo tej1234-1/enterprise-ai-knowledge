@@ -1,6 +1,7 @@
 
 import { AI_DESCRIPTION, IS_CLOUD } from "@/lib/config";
 import type { ReactNode } from "react";
+import Link from "next/link";
 
 import {
   BrainCircuit,
@@ -152,6 +153,11 @@ export default function AuthLayout({
           )}
 
           {children}
+          {IS_CLOUD && (
+            <p className="mt-5 text-center text-sm text-slate-400">
+              <Link href="/about/" className="text-indigo-300 hover:underline">About Knowledge AI</Link>
+            </p>
+          )}
         </div>
 
       </section>
