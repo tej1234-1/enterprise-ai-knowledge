@@ -5,8 +5,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Knowledge AI | Enterprise Intelligence",
-  description:
-    "Private AI-powered enterprise document intelligence platform",
+  description: "AI-powered enterprise document intelligence platform",
+  robots: { index: false, follow: true },
 };
 
 export default function RootLayout({
