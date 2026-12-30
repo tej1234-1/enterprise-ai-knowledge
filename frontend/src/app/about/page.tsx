@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BrainCircuit, FileText, MessageSquare, Search, ShieldCheck, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -25,11 +26,11 @@ export default function AboutPage() {
   return (
     <main className="min-h-dvh bg-[#0b101a] text-slate-200">
       <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
-        <a href="/about/" className="flex items-center gap-3 font-bold text-white">
+        <Link href="/about/" className="flex items-center gap-3 font-bold text-white">
           <span className="rounded-xl bg-indigo-600 p-2.5"><BrainCircuit size={24} /></span>
           Knowledge AI
-        </a>
-        <a href="/login/" className="rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800">Sign in</a>
+        </Link>
+        <Link href="/login/" className="rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800">Sign in</Link>
       </header>
       <section className="mx-auto max-w-6xl px-6 pb-16 pt-12 sm:pt-20">
         <div className="max-w-3xl">
@@ -37,8 +38,8 @@ export default function AboutPage() {
           <h1 className="mt-5 text-4xl font-bold leading-tight tracking-tight text-white sm:text-6xl">Find the answers inside your documents.</h1>
           <p className="mt-6 text-lg leading-8 text-slate-400">Knowledge AI is a document intelligence project by Murari Tej. It combines document processing, semantic search and retrieval-augmented generation (RAG) to help users explore their knowledge with source references.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="/register/" className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-500">Create a demo workspace <ArrowRight size={18} /></a>
-            <a href="/login/" className="rounded-xl border border-slate-700 px-5 py-3 font-semibold hover:bg-slate-800">Open Knowledge AI</a>
+            <Link href="/register/" className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-500">Create a demo workspace <ArrowRight size={18} /></Link>
+            <Link href="/login/" className="rounded-xl border border-slate-700 px-5 py-3 font-semibold hover:bg-slate-800">Open Knowledge AI</Link>
           </div>
         </div>
         <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
